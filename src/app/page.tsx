@@ -102,10 +102,12 @@ export default function Home() {
 
               {/* Overlay Content */}
               <div className="absolute inset-0 flex flex-col items-center justify-center p-8 text-center z-10 transition-all duration-500 group-hover:scale-[1.02]">
-                <div className="w-20 h-20 rounded-2xl bg-gradient-to-br from-[var(--color-accent-blue)] to-[var(--color-accent-purple)] p-0.5 mb-6 shadow-lg shadow-[rgba(0,180,255,0.15)] animate-pulse">
-                  <div className="w-full h-full bg-black/80 rounded-2xl flex items-center justify-center">
-                    <span className="text-2xl font-bold font-display text-gradient-accent">PP</span>
-                  </div>
+                <div className="w-20 h-20 rounded-2xl bg-gradient-to-br from-[var(--color-accent-blue)] to-[var(--color-accent-purple)] p-0.5 mb-6 shadow-lg shadow-[rgba(0,180,255,0.15)] overflow-hidden">
+                  <img
+                    src="https://images.unsplash.com/photo-1618336753974-aae8e04506aa?auto=format&fit=crop&w=300&h=300&q=80"
+                    alt="Priyansh Pal Ghibli Avatar"
+                    className="w-full h-full object-cover rounded-2xl filter brightness-95 contrast-105"
+                  />
                 </div>
                 <h3 className="text-xl font-display font-medium text-white mb-2">Priyansh Pal</h3>
                 <p className="text-sm font-mono text-[var(--color-text-secondary)]">Engineer & Researcher</p>
