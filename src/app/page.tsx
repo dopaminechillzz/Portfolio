@@ -86,26 +86,26 @@ export default function Home() {
             >
               {/* Light Yagami background portrait */}
               <img
-                src="https://i.pinimg.com/564x/2c/8d/dd/2c8ddd9021665a3962bde7dbbf7ab815.jpg"
+                src="/light-yagami.jpg"
                 alt="Light Yagami"
-                className="absolute inset-0 w-full h-full object-cover opacity-50 group-hover:opacity-65 transition-opacity duration-700 ease-out"
+                className="absolute inset-0 w-full h-full object-cover opacity-80 group-hover:opacity-90 transition-opacity duration-700 ease-out"
               />
 
               {/* Drifting gradient blobs */}
               <div
-                className="absolute w-72 h-72 rounded-full filter blur-[85px] bg-[var(--color-accent-blue)]/20 -top-12 -left-12 opacity-80"
+                className="absolute w-72 h-72 rounded-full filter blur-[85px] bg-[var(--color-accent-blue)]/10 -top-12 -left-12 opacity-50"
                 style={{ animation: "blob-drift-1 18s ease-in-out infinite" }}
               />
               <div
-                className="absolute w-80 h-80 rounded-full filter blur-[95px] bg-[var(--color-accent-purple)]/25 -bottom-16 -right-16 opacity-70"
+                className="absolute w-80 h-80 rounded-full filter blur-[95px] bg-[var(--color-accent-purple)]/15 -bottom-16 -right-16 opacity-40"
                 style={{ animation: "blob-drift-2 22s ease-in-out infinite" }}
               />
               <div
-                className="absolute w-60 h-60 rounded-full filter blur-[75px] bg-white/10 top-1/4 left-1/4 opacity-60"
+                className="absolute w-60 h-60 rounded-full filter blur-[75px] bg-white/5 top-1/4 left-1/4 opacity-30"
                 style={{ animation: "blob-drift-3 15s ease-in-out infinite" }}
               />
               {/* Dark gradient overlay for text readability */}
-              <div className="absolute inset-0 bg-gradient-to-t from-[var(--color-background-primary)] via-[var(--color-background-primary)]/40 to-transparent opacity-95" />
+              <div className="absolute inset-0 bg-gradient-to-t from-[var(--color-background-primary)] via-[var(--color-background-primary)]/20 to-transparent opacity-80" />
               <div className="absolute inset-0 bg-gradient-to-br from-white/5 to-transparent" />
 
               {/* Overlay Content */}
