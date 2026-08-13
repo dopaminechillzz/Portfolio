@@ -84,6 +84,13 @@ export default function Home() {
               viewport={{ once: true, margin: "-80px" }}
               transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1], delay: 0.3 }}
             >
+              {/* Light Yagami background portrait */}
+              <img
+                src="https://i.pinimg.com/564x/2c/8d/dd/2c8ddd9021665a3962bde7dbbf7ab815.jpg"
+                alt="Light Yagami"
+                className="absolute inset-0 w-full h-full object-cover opacity-50 group-hover:opacity-65 transition-opacity duration-700 ease-out"
+              />
+
               {/* Drifting gradient blobs */}
               <div
                 className="absolute w-72 h-72 rounded-full filter blur-[85px] bg-[var(--color-accent-blue)]/20 -top-12 -left-12 opacity-80"
@@ -97,20 +104,18 @@ export default function Home() {
                 className="absolute w-60 h-60 rounded-full filter blur-[75px] bg-white/10 top-1/4 left-1/4 opacity-60"
                 style={{ animation: "blob-drift-3 15s ease-in-out infinite" }}
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-[var(--color-background-primary)] via-transparent to-transparent opacity-90" />
+              {/* Dark gradient overlay for text readability */}
+              <div className="absolute inset-0 bg-gradient-to-t from-[var(--color-background-primary)] via-[var(--color-background-primary)]/40 to-transparent opacity-95" />
               <div className="absolute inset-0 bg-gradient-to-br from-white/5 to-transparent" />
 
               {/* Overlay Content */}
-              <div className="absolute inset-0 flex flex-col items-center justify-center p-8 text-center z-10 transition-all duration-500 group-hover:scale-[1.02]">
-                <div className="w-20 h-20 rounded-2xl bg-gradient-to-br from-[var(--color-accent-blue)] to-[var(--color-accent-purple)] p-0.5 mb-6 shadow-lg shadow-[rgba(0,180,255,0.15)] overflow-hidden">
-                  <img
-                    src="https://images.unsplash.com/photo-1618336753974-aae8e04506aa?auto=format&fit=crop&w=300&h=300&q=80"
-                    alt="Priyansh Pal Ghibli Avatar"
-                    className="w-full h-full object-cover rounded-2xl filter brightness-95 contrast-105"
-                  />
-                </div>
-                <h3 className="text-xl font-display font-medium text-white mb-2">Priyansh Pal</h3>
-                <p className="text-sm font-mono text-[var(--color-text-secondary)]">Engineer & Researcher</p>
+              <div className="absolute inset-0 flex flex-col items-center justify-end p-10 text-center z-10 transition-all duration-500 group-hover:scale-[1.02]">
+                <h3 className="text-2xl font-display font-medium text-white mb-2 filter drop-shadow-[0_2px_8px_rgba(0,0,0,0.8)]">
+                  Priyansh Pal
+                </h3>
+                <p className="text-sm font-mono text-[var(--color-text-secondary)] filter drop-shadow-[0_1px_4px_rgba(0,0,0,0.8)]">
+                  Engineer & Researcher
+                </p>
                 <div className="mt-6 flex gap-2">
                   <span className="text-xs px-3 py-1 rounded-full glass border border-white/5 text-[var(--color-accent-blue)]">Data Science</span>
                   <span className="text-xs px-3 py-1 rounded-full glass border border-white/5 text-[var(--color-accent-purple)]">Agentic AI</span>
