@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { motion } from "framer-motion";
 import BooksModal from "@/components/ui/BooksModal";
 import PodcastsModal from "@/components/ui/PodcastsModal";
 
@@ -39,20 +40,26 @@ export default function HobbiesSection() {
     <>
       <section
         id="hobbies"
-        className="py-32 w-full relative z-10 bg-[var(--color-background-primary)] border-t border-white/5 overflow-hidden"
+        className="py-32 w-full relative z-10 bg-[var(--color-background-primary)] overflow-hidden"
       >
         <div className="container mx-auto px-6 max-w-5xl flex flex-col items-center">
-          <div className="text-center mb-16">
+          <motion.div
+            className="text-center mb-16"
+            initial={{ opacity: 0, y: 30 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: "-80px" }}
+            transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+          >
             <h2 className="heading-display text-4xl md:text-5xl mb-6">
               Beyond <span className="text-gradient-accent">Code</span>
             </h2>
             <p className="text-[var(--color-text-secondary)] max-w-2xl mx-auto">
               What fuels my curiosity and keeps my mind sharp outside of work.
             </p>
-          </div>
+          </motion.div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6 w-full">
-            {HOBBIES.map((hobby) => {
+            {HOBBIES.map((hobby, index) => {
               const isClickable = hobby.id === 1 || hobby.id === 3;
               const handleCardClick = () => {
                 if (hobby.id === 1) setIsBooksModalOpen(true);
@@ -60,14 +67,24 @@ export default function HobbiesSection() {
               };
 
               return (
-                <div
+                <motion.div
                   key={hobby.id}
-                  onClick={isClickable ? handleCardClick : undefined}
-                  className={`glass-card p-8 rounded-2xl hover:bg-white/8 transition-all duration-300 hover:translate-y-[-2px] ${
-                    isClickable ? "cursor-pointer" : ""
-                  }`}
-                  data-cursor-interactive={isClickable}
+                  initial={{ opacity: 0, y: 30 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, margin: "-80px" }}
+                  transition={{
+                    duration: 0.6,
+                    ease: [0.16, 1, 0.3, 1],
+                    delay: index * 0.1,
+                  }}
                 >
+                  <div
+                    onClick={isClickable ? handleCardClick : undefined}
+                    className={`glass-card p-8 rounded-2xl hover:bg-white/8 transition-all duration-300 hover:translate-y-[-2px] ${
+                      isClickable ? "cursor-pointer" : ""
+                    }`}
+                    data-cursor-interactive={isClickable}
+                  >
                 <div className="flex items-start gap-4">
                   <span className="text-5xl">{hobby.icon}</span>
                   <div className="flex-1">
@@ -90,6 +107,7 @@ export default function HobbiesSection() {
                   </div>
                 </div>
               </div>
+                </motion.div>
             );
           })}
           </div>

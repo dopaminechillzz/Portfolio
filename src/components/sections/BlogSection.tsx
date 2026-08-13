@@ -1,5 +1,6 @@
 "use client";
 
+import { motion } from "framer-motion";
 import { ArrowRight } from "lucide-react";
 
 const ARTICLES = [
@@ -49,20 +50,37 @@ export default function BlogSection() {
   return (
     <section
       id="blog"
-      className="py-32 w-full relative z-10 bg-[var(--color-background-primary)] border-t border-white/5 overflow-hidden"
+      className="py-32 w-full relative z-10 bg-[var(--color-background-primary)] overflow-hidden"
     >
       <div className="container mx-auto px-6 max-w-5xl flex flex-col items-center">
-        <div className="text-center mb-16 w-full">
+        <motion.div
+          className="text-center mb-16 w-full"
+          initial={{ opacity: 0, y: 30 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: "-80px" }}
+          transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+        >
           <h2 className="heading-display text-4xl md:text-5xl mb-6">
             Latest <span className="text-gradient">Insights</span>
           </h2>
           <p className="text-[var(--color-text-secondary)] max-w-2xl mx-auto">
             Articles I&apos;ve written or found compelling. Deep thoughts on AI, data, and building at scale.
           </p>
-        </div>
+        </motion.div>
 
         <div className="space-y-6 w-full">
-          {ARTICLES.map((article) => (
+          {ARTICLES.map((article, index) => (
+            <motion.div
+              key={article.id}
+              initial={{ opacity: 0, y: 30 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: "-80px" }}
+              transition={{
+                duration: 0.6,
+                ease: [0.16, 1, 0.3, 1],
+                delay: index * 0.1,
+              }}
+            >
             <a
               key={article.id}
               href={article.link}
@@ -99,6 +117,7 @@ export default function BlogSection() {
                 </div>
               </div>
             </a>
+            </motion.div>
           ))}
         </div>
       </div>

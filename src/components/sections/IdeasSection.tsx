@@ -9,7 +9,7 @@ export default function IdeasSection() {
   return (
     <section
       id="ideas"
-      className="py-32 w-full relative z-10 bg-[var(--color-background-primary)] border-t border-white/5 overflow-hidden"
+      className="py-32 w-full relative z-10 bg-[var(--color-background-primary)] overflow-hidden"
     >
       <div className="container mx-auto px-6 max-w-5xl flex flex-col items-center">
         <div className="text-center mb-16 w-full">

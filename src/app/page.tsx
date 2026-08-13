@@ -1,6 +1,7 @@
 "use client";
 
 import CustomCursor from "@/components/ui/CustomCursor";
+import FloatingOrbs from "@/components/ui/FloatingOrbs";
 import GlassNavbar from "@/components/layout/GlassNavbar";
 import HeroSection from "@/components/sections/HeroSection";
 import ProjectsSection from "@/components/sections/ProjectsSection";
@@ -11,28 +12,52 @@ import SkillsUniverse3D from "@/components/sections/SkillsUniverse3D";
 import { playClickSound } from "@/lib/audio";
 import { Mail } from "lucide-react";
 import { FaGithub, FaLinkedin, FaSlack, FaMedium } from "react-icons/fa";
+import { motion } from "framer-motion";
 
 export default function Home() {
   return (
     <main className="relative min-h-screen bg-[var(--color-background-primary)] selection:bg-[var(--color-accent-blue)] selection:text-white">
+      <FloatingOrbs />
       <CustomCursor />
       <GlassNavbar />
 
       <HeroSection />
 
-      <section id="about" className="py-32 w-full flex flex-col items-center justify-center border-t border-white/5 relative z-10 bg-[var(--color-background-primary)]">
+      <div className="section-divider" />
+
+      <section id="about" className="py-32 w-full flex flex-col items-center justify-center relative z-10 bg-[var(--color-background-primary)]">
         <div className="container mx-auto px-6 max-w-5xl">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
             {/* Story/Stats */}
             <div>
-              <h2 className="heading-display text-4xl md:text-5xl mb-6">Redefining Data.</h2>
-              <p className="text-lg text-[var(--color-text-secondary)] mb-8 leading-relaxed">
+              <motion.h2
+                className="heading-display text-4xl md:text-5xl mb-6"
+                initial={{ opacity: 0, y: 30 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, margin: "-80px" }}
+                transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+              >
+                Redefining Data.
+              </motion.h2>
+              <motion.p
+                className="text-lg text-[var(--color-text-secondary)] mb-8 leading-relaxed"
+                initial={{ opacity: 0, y: 30 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, margin: "-80px" }}
+                transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1], delay: 0.1 }}
+              >
                 I am Priyansh Pal, a multidisciplinary engineer operating at the intersection of Data Science, Machine Learning, and Generative AI.
                 My focus isn't just on writing code, but on building autonomous Agentic AI systems that scale business logic
                 and uncover profound insights from raw data.
-              </p>
+              </motion.p>
 
-              <div className="grid grid-cols-2 gap-6 pt-6 border-t border-white/10">
+              <motion.div
+                className="grid grid-cols-2 gap-6 pt-6 border-t border-white/10"
+                initial={{ opacity: 0, y: 30 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, margin: "-80px" }}
+                transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1], delay: 0.2 }}
+              >
                 <div>
                   <h4 className="text-4xl text-[var(--color-accent-blue)] font-display font-bold">20+</h4>
                   <p className="text-sm text-gray-400 mt-2">Projects Completed</p>
@@ -41,23 +66,58 @@ export default function Home() {
                   <h4 className="text-4xl text-white font-display font-bold">10+</h4>
                   <p className="text-sm text-gray-400 mt-2">AI Agents Built</p>
                 </div>
-              </div>
+              </motion.div>
             </div>
 
-            {/* Abstract visual placeholder for portrait */}
-            <div className="w-full aspect-[4/5] glass-card rounded-3xl overflow-hidden relative" data-cursor-interactive>
-              <div className="absolute inset-0 bg-gradient-to-br from-white/5 to-transparent"></div>
-              <div className="absolute inset-0 flex items-center justify-center">
-                 <p className="text-white/20 uppercase tracking-widest text-sm">Portrait Placeholder</p>
+            {/* Generative art portrait - restored layout with drifting gradients */}
+            <motion.div
+              className="w-full aspect-[4/5] glass-card rounded-3xl overflow-hidden relative group"
+              data-cursor-interactive
+              initial={{ opacity: 0, y: 30 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: "-80px" }}
+              transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1], delay: 0.3 }}
+            >
+              {/* Drifting gradient blobs */}
+              <div
+                className="absolute w-72 h-72 rounded-full filter blur-[85px] bg-[var(--color-accent-blue)]/20 -top-12 -left-12 opacity-80"
+                style={{ animation: "blob-drift-1 18s ease-in-out infinite" }}
+              />
+              <div
+                className="absolute w-80 h-80 rounded-full filter blur-[95px] bg-[var(--color-accent-purple)]/25 -bottom-16 -right-16 opacity-70"
+                style={{ animation: "blob-drift-2 22s ease-in-out infinite" }}
+              />
+              <div
+                className="absolute w-60 h-60 rounded-full filter blur-[75px] bg-white/10 top-1/4 left-1/4 opacity-60"
+                style={{ animation: "blob-drift-3 15s ease-in-out infinite" }}
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-[var(--color-background-primary)] via-transparent to-transparent opacity-90" />
+              <div className="absolute inset-0 bg-gradient-to-br from-white/5 to-transparent" />
+
+              {/* Overlay Content */}
+              <div className="absolute inset-0 flex flex-col items-center justify-center p-8 text-center z-10 transition-all duration-500 group-hover:scale-[1.02]">
+                <div className="w-20 h-20 rounded-2xl bg-gradient-to-br from-[var(--color-accent-blue)] to-[var(--color-accent-purple)] p-0.5 mb-6 shadow-lg shadow-[rgba(0,180,255,0.15)] animate-pulse">
+                  <div className="w-full h-full bg-black/80 rounded-2xl flex items-center justify-center">
+                    <span className="text-2xl font-bold font-display text-gradient-accent">PP</span>
+                  </div>
+                </div>
+                <h3 className="text-xl font-display font-medium text-white mb-2">Priyansh Pal</h3>
+                <p className="text-sm font-mono text-[var(--color-text-secondary)]">Engineer & Researcher</p>
+                <div className="mt-6 flex gap-2">
+                  <span className="text-xs px-3 py-1 rounded-full glass border border-white/5 text-[var(--color-accent-blue)]">Data Science</span>
+                  <span className="text-xs px-3 py-1 rounded-full glass border border-white/5 text-[var(--color-accent-purple)]">Agentic AI</span>
+                </div>
               </div>
-            </div>
+            </motion.div>
           </div>
         </div>
       </section>
 
+      <div className="section-divider" />
+
       <section
         id="skills"
-        className="py-32 w-full relative z-10 border-t border-white/5"
+        className="py-32 w-full relative z-10"
         style={{
           background:
             "radial-gradient(ellipse at center, rgba(0,212,255,0.04) 0%, transparent 70%)",
@@ -83,21 +143,49 @@ export default function Home() {
 
       <ProjectsSection />
 
+      <div className="section-divider" />
+
       <HobbiesSection />
+
+      <div className="section-divider" />
 
       <BlogSection />
 
+      <div className="section-divider" />
+
       <IdeasSection />
 
-      <section id="contact" className="py-32 min-h-screen w-full flex items-center justify-center border-t border-white/5 relative z-10 bg-[var(--color-background-primary)]">
+      <div className="section-divider" />
+
+      <section id="contact" className="py-32 min-h-screen w-full flex items-center justify-center relative z-10 bg-[var(--color-background-primary)]">
         <div className="container mx-auto px-6 max-w-4xl text-center">
-          <h2 className="heading-display text-5xl md:text-7xl mb-8">Let's <span className="text-gradient">Connect.</span></h2>
-          <p className="text-xl text-[var(--color-text-secondary)] mb-12">
+          <motion.h2
+            className="heading-display text-5xl md:text-7xl mb-8"
+            initial={{ opacity: 0, y: 30 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: "-80px" }}
+            transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+          >
+            Let's <span className="text-gradient">Connect.</span>
+          </motion.h2>
+          <motion.p
+            className="text-xl text-[var(--color-text-secondary)] mb-12"
+            initial={{ opacity: 0, y: 30 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: "-80px" }}
+            transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1], delay: 0.1 }}
+          >
             Have a project in mind, or just want to say hi? I'm currently open for new opportunities.
-          </p>
+          </motion.p>
 
           {/* Email Section */}
-          <div className="mb-16">
+          <motion.div
+            className="mb-16"
+            initial={{ opacity: 0, y: 30 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: "-80px" }}
+            transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1], delay: 0.2 }}
+          >
             <a
               href="mailto:priyanshpal28@gmail.com"
               className="inline-flex items-center gap-3 glass-card px-6 py-4 rounded-full hover:bg-white/8 transition-all duration-300 hover:translate-y-[-2px] group"
@@ -106,10 +194,16 @@ export default function Home() {
               <Mail className="w-5 h-5 text-[var(--color-accent-blue)] group-hover:scale-110 transition-transform" />
               <span className="text-white font-mono">priyanshpal28@gmail.com</span>
             </a>
-          </div>
+          </motion.div>
 
           {/* Social Links */}
-          <div className="mb-16 flex justify-center gap-4 flex-wrap">
+          <motion.div
+            className="mb-16 flex justify-center gap-4 flex-wrap"
+            initial={{ opacity: 0, y: 30 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: "-80px" }}
+            transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1], delay: 0.3 }}
+          >
             {[
               { icon: FaGithub, url: "https://github.com/dopaminechillzz", label: "GitHub" },
               { icon: FaLinkedin, url: "https://www.linkedin.com/in/priyansh-pal-0b1006263/", label: "LinkedIn" },
@@ -132,7 +226,7 @@ export default function Home() {
                 </a>
               );
             })}
-          </div>
+          </motion.div>
 
           <div className="w-full h-px bg-gradient-to-r from-transparent via-white/10 to-transparent mb-12"></div>
 
@@ -166,7 +260,9 @@ export default function Home() {
         </div>
       </section>
 
-      <footer className="w-full py-8 border-t border-white/5 bg-[var(--color-background-primary)]">
+      <div className="section-divider" />
+
+      <footer className="w-full py-8 bg-[var(--color-background-primary)]">
         <div className="container mx-auto px-6 flex flex-col md:flex-row justify-between items-center text-sm text-gray-500">
           <p>© 2026 Priyansh Pal. All rights reserved.</p>
           <p className="mt-4 md:mt-0">Built with <span className="text-white">Next.js & Three.js</span></p>

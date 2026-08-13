@@ -16,6 +16,11 @@ import gsap from "gsap";
 
 // ─── Data: Skills organized into 4 orbital rings ────────────────────────────
 
+interface Skill {
+  name: string;
+  href?: string;
+}
+
 interface Ring {
   name: string;
   radius: number;
@@ -23,7 +28,11 @@ interface Ring {
   heightBase: number;
   heightAmp: number;
   colors: string[];
-  skills: string[];
+  skills: Skill[];
+}
+
+function skillEntries(names: string[]): Skill[] {
+  return names.map((name) => ({ name }));
 }
 
 const RINGS: Ring[] = [
@@ -35,11 +44,14 @@ const RINGS: Ring[] = [
     heightAmp: 0.5,
     colors: ["#00D4FF", "#00B8E6", "#0099CC"],
     skills: [
-      "Deep Learning",
-      "Machine Learning",
-      "Generative AI",
-      "Agentic AI",
-      "NLP",
+      ...skillEntries([
+        "Deep Learning",
+        "Machine Learning",
+        "Generative AI",
+        "Agentic AI",
+        "NLP",
+      ]),
+      { name: "Higgsfield", href: "https://higgsfield.ai/" },
     ],
   },
   {
@@ -49,7 +61,7 @@ const RINGS: Ring[] = [
     heightBase: 0,
     heightAmp: 0.6,
     colors: ["#8B5CF6", "#7C3AED", "#6D28D9"],
-    skills: [
+    skills: skillEntries([
       "Data Science",
       "Business Intelligence",
       "ETL",
@@ -57,8 +69,12 @@ const RINGS: Ring[] = [
       "NumPy",
       "Scikit-learn",
       "Computer Vision",
-      "Web Scraping",
-    ],
+      "Data Scraping",
+      "BeautifulSoup",
+      "Scrapy",
+      "Selenium",
+      "Playwright",
+    ]),
   },
   {
     name: "Engineering",
@@ -67,7 +83,7 @@ const RINGS: Ring[] = [
     heightBase: 0.2,
     heightAmp: 0.6,
     colors: ["#5B8DEF", "#4F7FE0", "#6D9CF8"],
-    skills: [
+    skills: skillEntries([
       "Python",
       "PyTorch",
       "TensorFlow",
@@ -77,7 +93,7 @@ const RINGS: Ring[] = [
       "MongoDB",
       "REST API",
       "Docker",
-    ],
+    ]),
   },
   {
     name: "Infrastructure",
@@ -86,7 +102,7 @@ const RINGS: Ring[] = [
     heightBase: 0,
     heightAmp: 0.5,
     colors: ["#A78BFA", "#C084FC", "#818CF8"],
-    skills: [
+    skills: skillEntries([
       "AWS",
       "Git",
       "Spark",
@@ -96,7 +112,7 @@ const RINGS: Ring[] = [
       "React",
       "Node.js",
       "TypeScript",
-    ],
+    ]),
   },
 ];
 
@@ -131,6 +147,50 @@ function createGlowTexture(color: string): THREE.CanvasTexture {
   return tex;
 }
 
+// ─── Utility: create glitter particle texture ────────────────────────────────
+
+const glitterTextureCache = new Map<string, THREE.CanvasTexture>();
+
+function createGlitterTexture(color: string): THREE.CanvasTexture {
+  const cached = glitterTextureCache.get(color);
+  if (cached) return cached;
+
+  const size = 64;
+  const canvas = document.createElement("canvas");
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext("2d")!;
+  const half = size / 2;
+
+  // Create a star/glitter shape
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  // 4-pointed star
+  for (let i = 0; i < 4; i++) {
+    const angle = (i * Math.PI) / 2;
+    const outerR = half;
+    const innerR = half * 0.3;
+    const x1 = half + Math.cos(angle) * outerR;
+    const y1 = half + Math.sin(angle) * outerR;
+    const x2 = half + Math.cos(angle + Math.PI / 4) * innerR;
+    const y2 = half + Math.sin(angle + Math.PI / 4) * innerR;
+
+    if (i === 0) {
+      ctx.moveTo(x1, y1);
+    } else {
+      ctx.lineTo(x1, y1);
+    }
+    ctx.lineTo(x2, y2);
+  }
+  ctx.closePath();
+  ctx.fill();
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.needsUpdate = true;
+  glitterTextureCache.set(color, tex);
+  return tex;
+}
+
 // ─── Precompute neighbor pairs for constellation lines ──────────────────────
 
 function getNeighborPairs(): Array<{ a: string; b: string }> {
@@ -138,9 +198,15 @@ function getNeighborPairs(): Array<{ a: string; b: string }> {
   RINGS.forEach((ring) => {
     const n = ring.skills.length;
     for (let i = 0; i < n; i++) {
-      pairs.push({ a: ring.skills[i], b: ring.skills[(i + 1) % n] });
+      pairs.push({
+        a: ring.skills[i].name,
+        b: ring.skills[(i + 1) % n].name,
+      });
       if (n > 4) {
-        pairs.push({ a: ring.skills[i], b: ring.skills[(i + 2) % n] });
+        pairs.push({
+          a: ring.skills[i].name,
+          b: ring.skills[(i + 2) % n].name,
+        });
       }
     }
   });
@@ -356,7 +422,7 @@ function StarLabel({
 // ─── Internal: Single constellation star (skill node) ───────────────────────
 
 interface ConstellationStarProps {
-  skill: string;
+  skill: Skill;
   color: string;
   ringIndex: number;
   starIndex: number;
@@ -385,24 +451,55 @@ function ConstellationStar({
   const groupRef = useRef<THREE.Group>(null);
   const crystalRef = useRef<THREE.Mesh>(null);
   const spriteRef = useRef<THREE.Sprite>(null);
-  const isHovered = hoveredSkill === skill;
+  const glitterParticlesRef = useRef<THREE.Points>(null);
+  const isHovered = hoveredSkill === skill.name;
 
   const glowTexture = useMemo(() => createGlowTexture(color), [color]);
   const phaseOffset = ringIndex * 15 * (Math.PI / 180);
 
-  // Entrance animation: cascade outward
+  // Entrance animation: stars fly in from deep space (far background) like spaceships/stars
   useEffect(() => {
-    if (groupRef.current) {
-      gsap.from(groupRef.current.scale, {
-        x: 0,
-        y: 0,
-        z: 0,
-        duration: 1.2,
-        ease: "back.out(1.7)",
-        delay: 0.3 + ringIndex * 0.15 + starIndex * 0.03,
-      });
-    }
-  }, [ringIndex, starIndex]);
+    if (!groupRef.current) return;
+
+    const group = groupRef.current;
+    const initialRadius = radius * 3.5; // Start from far background
+    const initialHeight = heightBase + (Math.random() - 0.5) * 20;
+    const initialAngle = (starIndex / totalInRing) * Math.PI * 2 + phaseOffset;
+
+    // Set initial position far in the background
+    group.scale.set(0, 0, 0);
+    group.position.set(
+      Math.cos(initialAngle) * initialRadius,
+      initialHeight,
+      Math.sin(initialAngle) * initialRadius
+    );
+
+    // Animate: fly in from deep space, scale up, and settle into orbit
+    gsap.timeline()
+      .to(group.scale, {
+        x: 1,
+        y: 1,
+        z: 1,
+        duration: 1.5,
+        ease: "power2.out",
+        delay: 0.2 + ringIndex * 0.1 + starIndex * 0.04,
+      })
+      .to(group.position, {
+        x: Math.cos(initialAngle) * radius,
+        y: heightBase,
+        z: Math.sin(initialAngle) * radius,
+        duration: 2,
+        ease: "power3.out",
+        delay: 0.1 + ringIndex * 0.1 + starIndex * 0.03,
+      }, 0)
+      // Add a subtle "warp in" rotation effect
+      .to(group.rotation, {
+        y: Math.PI * 2,
+        duration: 1.5,
+        ease: "power2.out",
+        delay: 0.1 + ringIndex * 0.1 + starIndex * 0.03,
+      }, 0);
+  }, [ringIndex, starIndex, totalInRing, radius, heightBase, phaseOffset]);
 
   // GSAP hover animation
   useEffect(() => {
@@ -420,6 +517,11 @@ function ConstellationStar({
         duration: 0.3,
         overwrite: true,
       });
+      gsap.to(glitterParticlesRef.current?.material ?? {}, {
+        opacity: 0.9,
+        duration: 0.3,
+        overwrite: true,
+      });
     } else {
       gsap.to(groupRef.current.scale, {
         x: 1,
@@ -433,8 +535,106 @@ function ConstellationStar({
         duration: 0.3,
         overwrite: true,
       });
+      gsap.to(glitterParticlesRef.current?.material ?? {}, {
+        opacity: 0.3,
+        duration: 0.3,
+        overwrite: true,
+      });
     }
   }, [isHovered]);
+
+  // Create glitter particles on mount
+  useEffect(() => {
+    if (!groupRef.current) return;
+
+    const particleCount = 20;
+    const geometry = new THREE.BufferGeometry();
+    const positions = new Float32Array(particleCount * 3);
+    const sizes = new Float32Array(particleCount);
+    const colors = new Float32Array(particleCount * 3);
+    const alphas = new Float32Array(particleCount);
+    const velocities = new Float32Array(particleCount * 3);
+
+    const colorObj = new THREE.Color(color);
+
+    for (let i = 0; i < particleCount; i++) {
+      // Random position around the star
+      const theta = Math.random() * Math.PI * 2;
+      const phi = Math.acos(2 * Math.random() - 1);
+      const r = 0.4 + Math.random() * 0.6;
+
+      positions[i * 3] = Math.sin(phi) * Math.cos(theta) * r;
+      positions[i * 3 + 1] = Math.sin(phi) * Math.sin(theta) * r;
+      positions[i * 3 + 2] = Math.cos(phi) * r;
+
+      sizes[i] = 0.5 + Math.random() * 1.5;
+      colors[i * 3] = colorObj.r;
+      colors[i * 3 + 1] = colorObj.g;
+      colors[i * 3 + 2] = colorObj.b;
+      alphas[i] = 0.3 + Math.random() * 0.4;
+
+      // Random velocity for twinkling movement
+      velocities[i * 3] = (Math.random() - 0.5) * 0.02;
+      velocities[i * 3 + 1] = (Math.random() - 0.5) * 0.02;
+      velocities[i * 3 + 2] = (Math.random() - 0.5) * 0.02;
+    }
+
+    geometry.setAttribute("position", new THREE.BufferAttribute(positions, 3));
+    geometry.setAttribute("size", new THREE.BufferAttribute(sizes, 1));
+    geometry.setAttribute("color", new THREE.BufferAttribute(colors, 3));
+    geometry.setAttribute("alpha", new THREE.BufferAttribute(alphas, 1));
+    geometry.setAttribute("velocity", new THREE.BufferAttribute(velocities, 3));
+
+    const glitterTexture = createGlitterTexture(color);
+    const material = new THREE.PointsMaterial({
+      map: glitterTexture,
+      size: 1,
+      vertexColors: true,
+      transparent: true,
+      opacity: 0.3,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+      sizeAttenuation: true,
+    });
+
+    const particles = new THREE.Points(geometry, material);
+    glitterParticlesRef.current = particles;
+    groupRef.current.add(particles);
+
+    return () => {
+      groupRef.current?.remove(particles);
+      geometry.dispose();
+      material.dispose();
+      glitterTexture.dispose();
+    };
+  }, [color]);
+
+  // Animate glitter particles
+  useFrame((state) => {
+    if (!glitterParticlesRef.current) return;
+
+    const positions = glitterParticlesRef.current.geometry.attributes.position.array as Float32Array;
+    const velocities = glitterParticlesRef.current.geometry.attributes.velocity.array as Float32Array;
+    const alphas = glitterParticlesRef.current.geometry.attributes.alpha.array as Float32Array;
+    const t = state.clock.elapsedTime;
+
+    for (let i = 0; i < positions.length / 3; i++) {
+      // Add subtle floating motion
+      positions[i * 3] += velocities[i * 3] * Math.sin(t * 2 + i);
+      positions[i * 3 + 1] += velocities[i * 3 + 1] * Math.cos(t * 1.5 + i);
+      positions[i * 3 + 2] += velocities[i * 3 + 2] * Math.sin(t * 1.8 + i);
+
+      // Twinkling effect - vary alpha
+      alphas[i] = 0.3 + Math.sin(t * 3 + i * 0.5) * 0.2;
+    }
+
+    glitterParticlesRef.current.geometry.attributes.position.needsUpdate = true;
+    glitterParticlesRef.current.geometry.attributes.alpha.needsUpdate = true;
+
+    // Rotate the whole particle system slowly
+    glitterParticlesRef.current.rotation.y += 0.002;
+    glitterParticlesRef.current.rotation.x += 0.001;
+  });
 
   // Orbital motion — each star independently computes its orbit position
   useFrame((state) => {
@@ -475,6 +675,10 @@ function ConstellationStar({
           ease: "power2.out",
         });
     }
+
+    if (skill.href) {
+      window.open(skill.href, "_blank", "noopener,noreferrer");
+    }
   };
 
   return (
@@ -485,7 +689,7 @@ function ConstellationStar({
           ref={crystalRef}
           onClick={handleClick}
           onPointerEnter={() => {
-            onHover(skill);
+            onHover(skill.name);
             document.body.style.cursor = "pointer";
           }}
           onPointerLeave={() => {
@@ -516,9 +720,14 @@ function ConstellationStar({
           />
         </sprite>
 
+        {/* Glitter particles */}
+        {glitterParticlesRef.current && (
+          <primitive object={glitterParticlesRef.current} />
+        )}
+
         {/* Skill label */}
         <Float speed={2} rotationIntensity={0} floatIntensity={0.1}>
-          <StarLabel text={skill} isHovered={isHovered} color={color} />
+          <StarLabel text={skill.name} isHovered={isHovered} color={color} />
         </Float>
       </Float>
     </group>
@@ -536,7 +745,9 @@ function starWorldPosition(
   let ringIdx = -1;
   let skillIdx = -1;
   for (let ri = 0; ri < RINGS.length; ri++) {
-    const si = RINGS[ri].skills.indexOf(skill);
+    const si = RINGS[ri].skills.findIndex(
+      (ringSkill) => ringSkill.name === skill
+    );
     if (si !== -1) {
       ringIdx = ri;
       skillIdx = si;
@@ -719,7 +930,7 @@ function RingGroup({
     <group ref={groupRef}>
       {ring.skills.map((skill, skillIdx) => (
         <ConstellationStar
-          key={skill}
+          key={skill.name}
           skill={skill}
           color={ring.colors[skillIdx % ring.colors.length]}
           ringIndex={ringIndex}
@@ -792,16 +1003,28 @@ export default function SkillsUniverse3D() {
               <div className="flex flex-wrap gap-3">
                 {ring.skills.map((skill, i) => (
                   <div
-                    key={skill}
+                    key={skill.name}
                     className="glass-card px-5 py-3 rounded-full cursor-pointer
                       hover:shadow-[0_0_20px_rgba(0,212,255,0.25)] hover:border-[var(--color-accent-blue)]
                       transition-all duration-300 hover:scale-105"
                     data-cursor-interactive
                     style={{ transitionDelay: `${i * 30}ms` }}
                   >
-                    <span className="font-mono text-sm tracking-wider text-white/90">
-                      {skill}
-                    </span>
+                    {skill.href ? (
+                      <a
+                        href={skill.href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label={`Open ${skill.name} in a new tab`}
+                        className="font-mono text-sm tracking-wider text-white/90"
+                      >
+                        {skill.name}
+                      </a>
+                    ) : (
+                      <span className="font-mono text-sm tracking-wider text-white/90">
+                        {skill.name}
+                      </span>
+                    )}
                   </div>
                 ))}
               </div>

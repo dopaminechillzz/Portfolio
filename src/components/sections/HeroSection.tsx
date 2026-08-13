@@ -6,6 +6,7 @@ import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import Lightning from "@/components/ui/hero-odyssey/lightning";
 import ElasticHueSlider from "@/components/ui/hero-odyssey/elastic-hue-slider";
+import OrbitingCirclesGlobeDemo from "@/components/ui/orbiting-circles-02";
 
 // ─── Feature Item ───────────────────────────────────────────────────────────
 
@@ -145,9 +146,9 @@ export default function HeroSection() {
       </motion.div>
 
       {/* ── Content Foreground ── */}
-      <div className="container relative z-10 mx-auto flex h-full max-w-5xl flex-col justify-center px-6">
+      <div className="container relative z-10 mx-auto flex h-full max-w-5xl flex-col justify-center px-6 pointer-events-none">
         {/* Headline */}
-        <div className="mb-6 overflow-hidden">
+        <div className="mb-6 overflow-hidden pointer-events-auto">
           <p className="mb-4 font-mono text-sm uppercase tracking-widest text-[var(--color-accent-blue)] opacity-80">
             Hello, I&apos;m Priyansh Pal
           </p>
@@ -166,7 +167,7 @@ export default function HeroSection() {
         </div>
 
         {/* Subhead */}
-        <div className="mb-12 max-w-2xl overflow-hidden">
+        <div className="mb-12 max-w-2xl overflow-hidden pointer-events-auto">
           <p
             ref={subheadRef}
             className="text-lg leading-relaxed text-[var(--color-text-secondary)] opacity-0 md:text-xl"
@@ -181,7 +182,7 @@ export default function HeroSection() {
         {/* CTA Buttons */}
         <div
           ref={ctaRef}
-          className="flex translate-y-8 flex-col items-start gap-4 opacity-0 sm:flex-row"
+          className="flex translate-y-8 flex-col items-start gap-4 opacity-0 sm:flex-row pointer-events-auto"
         >
           <Link
             href="#projects"
@@ -202,7 +203,7 @@ export default function HeroSection() {
         </div>
 
         {/* Hue slider — subtle, bottom-left */}
-        <div className="absolute bottom-12 left-6 z-30">
+        <div className="absolute bottom-12 left-6 z-30 pointer-events-auto">
           <ElasticHueSlider
             value={lightningHue}
             onChange={setLightningHue}
@@ -243,8 +244,13 @@ export default function HeroSection() {
           />
         </div>
 
-        {/* Planet / sphere */}
-        <div className="absolute left-1/2 top-[55%] z-10 h-[600px] w-[600px] -translate-x-1/2 rounded-full bg-[radial-gradient(circle_at_25%_90%,_#0a1e3d_15%,_#000000de_70%,_#000000_100%)] backdrop-blur-3xl" />
+        {/* Subtle backing dark circle to maintain foreground text readability */}
+        <div className="absolute left-1/2 top-[55%] z-5 h-[350px] w-[350px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-black/85 blur-2xl pointer-events-none" />
+
+        {/* Orbiting Circles Globe and Particle Sphere backdrop */}
+        <div className="absolute left-1/2 top-[55%] z-10 -translate-x-1/2 -translate-y-1/2 w-full max-w-[800px] pointer-events-auto flex items-center justify-center">
+          <OrbitingCirclesGlobeDemo hue={lightningHue} />
+        </div>
       </motion.div>
     </section>
   );
