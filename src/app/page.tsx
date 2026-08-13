@@ -9,6 +9,7 @@ import ProjectsSection from "@/components/sections/ProjectsSection";
 import HobbiesSection from "@/components/sections/HobbiesSection";
 import BlogSection from "@/components/sections/BlogSection";
 import IdeasSection from "@/components/sections/IdeasSection";
+import RecommendedBlogsSection from "@/components/sections/RecommendedBlogsSection";
 import SkillsUniverse3D from "@/components/sections/SkillsUniverse3D";
 import { playClickSound } from "@/lib/audio";
 import { Mail } from "lucide-react";
@@ -163,6 +164,10 @@ export default function Home() {
       <div className="section-divider" />
 
       <BlogSection />
+
+      <div className="section-divider" />
+
+      <RecommendedBlogsSection />
 
       <div className="section-divider" />
 
