@@ -17,6 +17,7 @@ interface Slide {
   title: string;
   description: string;
   badge: string;
+  url: string;
 }
 
 const slides: Slide[] = [
@@ -25,48 +26,56 @@ const slides: Slide[] = [
     title: "Attention Is All You Need",
     description: "The transformer architecture that revolutionized NLP and gave birth to modern LLMs.",
     badge: "Deep Learning",
+    url: "https://arxiv.org/abs/1706.03762",
   },
   {
     image: "https://images.unsplash.com/photo-1558494949-ef010cbdcc31?w=600&q=80",
     title: "Building RAG Pipelines at Scale",
     description: "Retrieval-augmented generation patterns for enterprise knowledge systems.",
     badge: "Data Engineering",
+    url: "https://www.pinecone.io/learn/advanced-rag-techniques/",
   },
   {
     image: "https://images.unsplash.com/photo-1620712943543-bcc4688e7485?w=600&q=80",
     title: "The Rise of Agentic AI",
     description: "How autonomous agents are reshaping software development and decision-making.",
     badge: "AI Agents",
+    url: "https://www.mckinsey.com/capabilities/quantumblack/our-insights/the-next-frontier-in-ai-agentic-ai",
   },
   {
     image: "https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?w=600&q=80",
     title: "Prompt Engineering Masterclass",
     description: "Advanced techniques for steering LLMs with precision and consistency.",
     badge: "LLMs",
+    url: "https://www.promptingguide.ai/",
   },
   {
     image: "https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=600&q=80",
     title: "Real-Time ML Feature Stores",
     description: "Designing low-latency feature pipelines for production machine learning.",
     badge: "MLOps",
+    url: "https://www.tecton.ai/blog/what-is-a-feature-store/",
   },
   {
     image: "https://images.unsplash.com/photo-1635070041078-e363dbe005cb?w=600&q=80",
     title: "Understanding Diffusion Models",
     description: "From noise to signal — the math and intuition behind generative image models.",
     badge: "Generative AI",
+    url: "https://lilianweng.github.io/posts/2021-07-11-diffusion-models/",
   },
   {
     image: "https://images.unsplash.com/photo-1509228468518-180dd4864904?w=600&q=80",
     title: "Graph Neural Networks Explained",
     description: "Learning on structured data with message passing and graph convolutions.",
     badge: "Research",
+    url: "https://distill.pub/2021/gnn-intro/",
   },
   {
     image: "https://images.unsplash.com/photo-1507146153580-69a1fe6d8aa1?w=600&q=80",
     title: "Ethics in Artificial Intelligence",
     description: "Navigating bias, fairness, and accountability in deployed ML systems.",
     badge: "AI Ethics",
+    url: "https://plato.stanford.edu/entries/ethics-ai/",
   },
 ];
 
@@ -118,10 +127,13 @@ const CarouselStacked = () => {
   const scrollProgress = useMotionValue(0);
   const startProgress = React.useRef(0);
   const [windowWidth, setWindowWidth] = React.useState(0);
+  const [isHovered, setIsHovered] = React.useState(false);
+  const [isDragging, setIsDragging] = React.useState(false);
 
   const total = slides.length;
 
   React.useEffect(() => {
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     setWindowWidth(window.innerWidth);
     const handleResize = () => setWindowWidth(window.innerWidth);
     window.addEventListener("resize", handleResize);
@@ -133,7 +145,25 @@ const CarouselStacked = () => {
     [windowWidth],
   );
 
+  React.useEffect(() => {
+    if (isHovered || isDragging) return;
+
+    let animationFrameId: number;
+    // Adjust speed here; smaller is slower
+    const speed = 0.003;
+
+    const loop = () => {
+      scrollProgress.set(scrollProgress.get() + speed);
+      animationFrameId = requestAnimationFrame(loop);
+    };
+
+    animationFrameId = requestAnimationFrame(loop);
+
+    return () => cancelAnimationFrame(animationFrameId);
+  }, [scrollProgress, isHovered, isDragging]);
+
   const handleDragStart = () => {
+    setIsDragging(true);
     startProgress.current = scrollProgress.get();
   };
 
@@ -141,6 +171,7 @@ const CarouselStacked = () => {
     _: MouseEvent | TouchEvent | PointerEvent,
     info: PanInfo,
   ) => {
+    setIsDragging(false);
     const dragDistance = info.offset.x;
     const velocity = info.velocity.x;
 
@@ -161,20 +192,23 @@ const CarouselStacked = () => {
   };
 
   return (
-    <div className="flex flex-col items-center justify-center w-full py-10 overflow-hidden select-none">
-      <div className="relative w-full max-w-7xl h-80 sm:h-112 lg:h-128 flex items-center justify-center">
-        <motion.div
-          drag="x"
-          dragConstraints={{ left: 0, right: 0 }}
-          onDragStart={handleDragStart}
-          onDrag={(_, info) => {
-            const delta = -info.delta.x / config.sensitivity;
-            scrollProgress.set(scrollProgress.get() + delta);
-          }}
-          onDragEnd={handleDragEnd}
-          className="absolute inset-0 z-50 cursor-grab active:cursor-grabbing"
-        />
-
+    <div
+      className="flex flex-col items-center justify-center w-full py-10 overflow-hidden select-none"
+      onMouseEnter={() => setIsHovered(true)}
+      onMouseLeave={() => setIsHovered(false)}
+    >
+      <motion.div
+        className="relative w-full max-w-7xl h-80 sm:h-112 lg:h-128 flex items-center justify-center cursor-grab active:cursor-grabbing"
+        drag="x"
+        dragConstraints={{ left: 0, right: 0 }}
+        dragElastic={0}
+        onDragStart={handleDragStart}
+        onDrag={(_, info) => {
+          const delta = -info.delta.x / config.sensitivity;
+          scrollProgress.set(scrollProgress.get() + delta);
+        }}
+        onDragEnd={handleDragEnd}
+      >
         {slides.map((slide, i) => (
           <Card
             key={i}
@@ -185,7 +219,7 @@ const CarouselStacked = () => {
             config={config}
           />
         ))}
-      </div>
+      </motion.div>
     </div>
   );
 };
@@ -231,7 +265,10 @@ const Card = ({ slide, index, total, progress, config }: CardProps) => {
   );
 
   return (
-    <motion.div
+    <motion.a
+      href={slide.url}
+      target="_blank"
+      rel="noopener noreferrer"
       style={{
         x,
         rotate,
@@ -241,14 +278,14 @@ const Card = ({ slide, index, total, progress, config }: CardProps) => {
         zIndex,
       }}
       className={cn(
-        "absolute rounded-2xl overflow-hidden bg-[var(--color-background-secondary)] group pointer-events-none",
+        "absolute rounded-2xl overflow-hidden bg-[var(--color-background-secondary)] group",
         "w-44 h-56 sm:w-56 sm:h-80 lg:w-64 lg:h-96",
       )}
     >
       <img
         src={slide.image}
         alt={slide.title}
-        className="absolute inset-0 w-full h-full object-cover pointer-events-none transition-transform duration-700 group-hover:scale-110"
+        className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
       />
 
       <motion.div
@@ -262,13 +299,13 @@ const Card = ({ slide, index, total, progress, config }: CardProps) => {
         className="absolute inset-0 bg-black pointer-events-none"
       />
 
-      <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
+      <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent pointer-events-none" />
 
-      <Badge className="absolute top-3 right-3 sm:top-5 sm:right-5 lg:top-6 lg:right-6 px-2 sm:px-3 py-0.5 sm:py-1 rounded-full bg-white/95 backdrop-blur-md text-xs font-bold uppercase tracking-widest text-black border-0">
+      <Badge className="absolute top-3 right-3 sm:top-5 sm:right-5 lg:top-6 lg:right-6 px-2 sm:px-3 py-0.5 sm:py-1 rounded-full bg-white/95 backdrop-blur-md text-xs font-bold uppercase tracking-widest text-black border-0 pointer-events-none">
         {slide.badge}
       </Badge>
 
-      <div className="absolute bottom-5 left-3 right-3 sm:bottom-8 sm:left-5 sm:right-5 lg:bottom-10 lg:left-6 lg:right-6 text-white text-center sm:text-left">
+      <div className="absolute bottom-5 left-3 right-3 sm:bottom-8 sm:left-5 sm:right-5 lg:bottom-10 lg:left-6 lg:right-6 text-white text-center sm:text-left pointer-events-none">
         <motion.p
           style={{
             opacity: useTransform(offset, [-0.5, 0, 0.5], [0, 1, 0]),
@@ -286,7 +323,7 @@ const Card = ({ slide, index, total, progress, config }: CardProps) => {
           {slide.description}
         </motion.p>
       </div>
-    </motion.div>
+    </motion.a>
   );
 };
 

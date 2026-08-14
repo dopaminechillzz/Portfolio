@@ -1,44 +1,11 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import gsap from "gsap";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import Lightning from "@/components/ui/hero-odyssey/lightning";
-import ElasticHueSlider from "@/components/ui/hero-odyssey/elastic-hue-slider";
 import OrbitingCirclesGlobeDemo from "@/components/ui/orbiting-circles-02";
-
-// ─── Feature Item ───────────────────────────────────────────────────────────
-
-interface FeatureItemProps {
-  name: string;
-  value: string;
-  position: string;
-}
-
-const FeatureItem: React.FC<FeatureItemProps> = ({ name, value, position }) => {
-  return (
-    <div
-      className={`group absolute z-10 transition-all duration-300 hover:scale-110 ${position} pointer-events-auto`}
-    >
-      <div className="relative flex items-center gap-2">
-        <div className="relative">
-          <div className="h-2 w-2 rounded-full bg-white group-hover:animate-pulse" />
-          <div className="absolute -inset-1 rounded-full bg-white/20 opacity-70 blur-sm transition-opacity duration-300 group-hover:opacity-100" />
-        </div>
-        <div className="relative text-white">
-          <div className="font-medium transition-colors duration-300 group-hover:text-white">
-            {name}
-          </div>
-          <div className="text-sm text-white/70 transition-colors duration-300">
-            {value}
-          </div>
-          <div className="absolute -inset-2 -z-10 rounded-lg bg-white/10 opacity-70 blur-md transition-opacity duration-300 group-hover:opacity-100" />
-        </div>
-      </div>
-    </div>
-  );
-};
 
 // ─── Main Hero ──────────────────────────────────────────────────────────────
 
@@ -47,7 +14,7 @@ export default function HeroSection() {
   const headlineRef = useRef<HTMLHeadingElement>(null);
   const subheadRef = useRef<HTMLParagraphElement>(null);
   const ctaRef = useRef<HTMLDivElement>(null);
-  const [lightningHue, setLightningHue] = useState(220);
+  const lightningHue = 220;
 
   // GSAP entrance animations
   useEffect(() => {
@@ -108,43 +75,6 @@ export default function HeroSection() {
       ref={containerRef}
       className="relative h-screen w-full overflow-hidden bg-black"
     >
-      {/* ── Feature items (orbiting tech labels) ── */}
-      <motion.div
-        variants={containerVariants}
-        initial="hidden"
-        animate="visible"
-        className="absolute inset-0 z-20 pointer-events-none"
-      >
-        <motion.div variants={itemVariants}>
-          <FeatureItem
-            name="Next.js"
-            value="for framework"
-            position="left-4 sm:left-10 top-[25%]"
-          />
-        </motion.div>
-        <motion.div variants={itemVariants}>
-          <FeatureItem
-            name="Three.js"
-            value="for 3D"
-            position="left-[20%] top-[18%]"
-          />
-        </motion.div>
-        <motion.div variants={itemVariants}>
-          <FeatureItem
-            name="Framer Motion"
-            value="for animations"
-            position="right-[20%] top-[18%]"
-          />
-        </motion.div>
-        <motion.div variants={itemVariants}>
-          <FeatureItem
-            name="WebGL Shaders"
-            value="for lightning"
-            position="right-4 sm:right-10 top-[25%]"
-          />
-        </motion.div>
-      </motion.div>
-
       {/* ── Content Foreground ── */}
       <div className="container relative z-10 mx-auto flex h-full max-w-5xl flex-col justify-center px-6 pointer-events-none">
         {/* Headline */}
@@ -203,13 +133,6 @@ export default function HeroSection() {
         </div>
 
         {/* Hue slider — subtle, bottom-left */}
-        <div className="absolute bottom-12 left-6 z-30 pointer-events-auto">
-          <ElasticHueSlider
-            value={lightningHue}
-            onChange={setLightningHue}
-            label="Adjust Hue"
-          />
-        </div>
       </div>
 
       {/* Scroll indicator */}
