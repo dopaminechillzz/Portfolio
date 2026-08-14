@@ -1,6 +1,5 @@
 "use client";
 
-import dynamic from "next/dynamic";
 import CustomCursor from "@/components/ui/CustomCursor";
 import FloatingOrbs from "@/components/ui/FloatingOrbs";
 import GlassNavbar from "@/components/layout/GlassNavbar";
@@ -15,11 +14,6 @@ import { playClickSound } from "@/lib/audio";
 import { Mail } from "lucide-react";
 import { FaGithub, FaLinkedin, FaSlack, FaMedium } from "react-icons/fa";
 import { motion } from "framer-motion";
-
-const PhysicsPlayground = dynamic(
-  () => import("@/components/sections/PhysicsPlayground"),
-  { ssr: false }
-);
 
 export default function Home() {
   return (
@@ -172,10 +166,6 @@ export default function Home() {
       <div className="section-divider" />
 
       <IdeasSection />
-
-      <div className="section-divider" />
-
-      <PhysicsPlayground />
 
       <div className="section-divider" />
 
